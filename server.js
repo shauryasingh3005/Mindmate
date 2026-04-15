@@ -8,7 +8,6 @@ const app = express();
 app.use(cors());
 app.use(express.json());
 
-/* ================= DB CONNECTION (SAFE MODE) ================= */
 
 let db = null;
 
@@ -16,7 +15,7 @@ try {
   db = mysql.createConnection({
     host: "localhost",
     user: "root",
-    password: "Shauryas@8092", // ⚠️ change if needed
+    password: "",
     database: "mindmate_db"
   });
 
@@ -34,7 +33,6 @@ try {
   db = null;
 }
 
-/* ================= SAFE QUERY HELPER ================= */
 
 function safeQuery(sql, params, callback) {
   if (!db) {
@@ -44,14 +42,13 @@ function safeQuery(sql, params, callback) {
 
   db.query(sql, params, (err, results) => {
     if (err) {
-      console.error("❌ DB query error:", err);
+      console.error("DB query error:", err);
       return callback(err, null);
     }
     callback(null, results);
   });
 }
 
-/* ================= AUTH ================= */
 
 app.post("/signup", async (req, res) => {
   if (!db) return res.json({ success: true, message: "DB offline (mock signup)" });
@@ -100,8 +97,6 @@ app.post("/login", (req, res) => {
   );
 });
 
-/* ================= PYTHON HELPER ================= */
-
 function runPython(script, inputData, res, errorMsg) {
   const py = spawn("python", [script, JSON.stringify(inputData)]);
 
@@ -120,13 +115,12 @@ function runPython(script, inputData, res, errorMsg) {
     try {
       res.json(JSON.parse(result.trim()));
     } catch {
-      console.error("❌ JSON parse error:", result);
+      console.error("JSON parse error:", result);
       res.status(500).json({ error: "Invalid output" });
     }
   });
 }
 
-/* ================= MODULAR ML ================= */
 
 app.post("/predict-depression", (req, res) =>
   runPython("predict_depression.py", req.body, res, "Depression failed")
@@ -148,7 +142,6 @@ app.post("/predict-stress", (req, res) =>
   runPython("predict_master.py", req.body, res, "Master failed")
 );
 
-/* ================= SAVE ALL ================= */
 
 app.post("/save-all", (req, res) => {
   if (!db) return res.json({ success: true, message: "Saved locally (DB offline)" });
@@ -195,7 +188,6 @@ app.post("/save-all", (req, res) => {
   });
 });
 
-/* ================= PROGRESS ================= */
 
 app.get("/progress/:userId", (req, res) => {
   if (!db) return res.json([]);
@@ -221,7 +213,6 @@ app.get("/progress/:userId", (req, res) => {
   );
 });
 
-/* ================= START ================= */
 
 app.listen(3000, () => {
   console.log("🚀 Server running on http://localhost:3000");
